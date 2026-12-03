@@ -1,40 +1,14 @@
-import { useEffect, useState } from "react";
-import InvitationCover from "./components/InvitationCover";
-import LoadingScreen from "./components/LoadingScreen";
-import OpeningScene from "./components/OpeningScene";
-import BackgroundTemplate from "./components/BackgroundTemplate";
-import FloralCluster from "./components/sections/FloralCluster";
-import CoupleSection from "./components/sections/CoupleSection";
-import EventDetail from "./components/sections/EventDetail";
-import LocationRsvpSection from "./components/sections/LocationRsvpSection";
-import ThanksSection from "./components/sections/ThanksSection";
-import { useBackgroundMusic } from "./hooks/useBackgroundMusic";
-import "./App.css";
-
-function App() {
-  const [stage, setStage] = useState("cover");
-
-  // 1. Panggil hook musik di sini
-  const { startMusicFrom15 } = useBackgroundMusic();
-
-  const isOpeningMounted = stage === "loading" || stage === "opening";
-
-  useEffect(() => {
-    if (stage === "main") {
-      window.scrollTo(0, 0);
-      const openingEl = document.querySelector(".opening");
-      if (openingEl) openingEl.scrollTop = 0;
-    }
-  }, [stage]);
-
-  // 2. Jalankan musik mulai detik ke-15 saat tombol undangan ditekan
-  const handleOpenInvitation = () => {
-    startMusicFrom15();
-    setStage("loading");
-  };
-
-  return (
+return (
     <main className="opening">
+      {/* Tombol musik melayang (bisa digeser & klik ON/OFF + ring progress lagu) */}
+      {stage !== "cover" && (
+        <MusicToggleButton
+          isPlaying={isPlaying}
+          progress={progress}
+          onToggle={toggleMusic}
+        />
+      )}
+
       {/* 1. Halaman Depan */}
       {stage === "cover" && (
         <InvitationCover onOpen={handleOpenInvitation} />
@@ -95,6 +69,3 @@ function App() {
       )}
     </main>
   );
-}
-
-export default App;
