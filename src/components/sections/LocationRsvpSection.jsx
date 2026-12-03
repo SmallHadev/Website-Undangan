@@ -21,7 +21,7 @@ function LocationRsvpSection() {
 
   // Ganti link ini dengan tautan Google Maps lokasi acara sebenarnya
   const googleMapsUrl =
-    "https://www.google.com/maps/search/?api=1&query=Nginden+II+D+No+38+Surabaya";
+    "https://www.google.com/maps/place/Jl.+Semolowaru+Selatan+I+No.66,+RT.005%2FRW.03,+Semolowaru,+Kec.+Sukolilo,+Surabaya,+Jawa+Timur+60119/@-7.3023291,112.7705146,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd7fa57125b766b:0x7b4fb411ed7723c5!8m2!3d-7.3023291!4d112.7730895!16s%2Fg%2F11c43w1jt8?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D";
 
   // Animasi kedatangan saat di-scroll masuk ke area layar
   useEffect(() => {
@@ -132,7 +132,7 @@ function LocationRsvpSection() {
           </svg>
         </div>
 
-        <p className="loc-address-text">Nginden IID no 38 Surabaya</p>
+        <p className="loc-address-text">Jl. Semolowaru Selatan I No.66, Surabaya, 60119, Jawa Timur, ID</p>
 
         <a
           href={googleMapsUrl}

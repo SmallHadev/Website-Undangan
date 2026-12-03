@@ -68,7 +68,7 @@ function CoupleSection() {
             <h2 className="person-name">Achmad Imam Thohari</h2>
             <p className="child-order">Anak ke-4 dari</p>
             <p className="parent-info">
-              Putra Bpk Waris Santoso &amp; Ibu Waris
+              Putra Bpk Waris Santoso &amp; Ibu Mudjiati
             </p>
           </div>
 

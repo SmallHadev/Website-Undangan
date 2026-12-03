@@ -78,7 +78,7 @@ function EventDetail() {
           <h2 className="event-title">Akad Nikah</h2>
 
           <div className="event-info-box">
-            <p className="event-date">Minggu, ... 2026</p>
+            <p className="event-date">Jum'at, 1 Januari 2027</p>
             <p className="event-time">Pukul 08.30 WIB - Selesai</p>
 
             <div className="event-divider" />
@@ -88,7 +88,7 @@ function EventDetail() {
             </p>
 
             <p className="event-address">
-              Jl. Contoh Alamat No. 123, RT 01/RW 02, Kota Asal
+              Jl. Semolowaru Selatan I No.66, Surabaya, 60119, Jawa Timur, ID
             </p>
           </div>
         </div>
@@ -130,8 +130,8 @@ function EventDetail() {
           <h2 className="event-title">Resepsi</h2>
 
           <div className="event-info-box">
-            <p className="event-date">Minggu, ... 2026</p>
-            <p className="event-time">Pukul 10.30 WIB - Selesai</p>
+            <p className="event-date">Jum'at, 1 Januari 2027</p>
+            <p className="event-time">Pukul 18.00 WIB - Selesai</p>
 
             <div className="event-divider" />
 
@@ -140,7 +140,7 @@ function EventDetail() {
             </p>
 
             <p className="event-address">
-              Jl. Contoh Alamat No. 123, RT 01/RW 02, Kota Asal
+              Jl. Semolowaru Selatan I No.66, Surabaya, 60119, Jawa Timur, ID
             </p>
           </div>
         </div>

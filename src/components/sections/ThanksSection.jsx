@@ -74,7 +74,7 @@ function ThanksSection() {
         {/* Frame Foto Utama (25.png) */}
         <div className="thanks-photo-card">
           <img
-            src="/assets/25.png"
+            src="/assets/27.png"
             alt="Imam dan Ifa"
             className="thanks-photo-img"
           />
