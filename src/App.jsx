@@ -8,11 +8,14 @@ import CoupleSection from "./components/sections/CoupleSection";
 import EventDetail from "./components/sections/EventDetail";
 import LocationRsvpSection from "./components/sections/LocationRsvpSection";
 import ThanksSection from "./components/sections/ThanksSection";
+import { useBackgroundMusic } from "./hooks/useBackgroundMusic";
 import "./App.css";
 
 function App() {
   const [stage, setStage] = useState("cover");
-  // Tahapan: "cover" -> "loading" -> "opening" -> "loading-second" -> "main"
+
+  // 1. Panggil hook musik di sini
+  const { startMusicFrom15 } = useBackgroundMusic();
 
   const isOpeningMounted = stage === "loading" || stage === "opening";
 
@@ -24,11 +27,17 @@ function App() {
     }
   }, [stage]);
 
+  // 2. Jalankan musik mulai detik ke-15 saat tombol undangan ditekan
+  const handleOpenInvitation = () => {
+    startMusicFrom15();
+    setStage("loading");
+  };
+
   return (
     <main className="opening">
       {/* 1. Halaman Depan */}
       {stage === "cover" && (
-        <InvitationCover onOpen={() => setStage("loading")} />
+        <InvitationCover onOpen={handleOpenInvitation} />
       )}
 
       {/* 2. Layar Loading Pertama */}
@@ -81,7 +90,7 @@ function App() {
           {/* Section Gift */}
           <LocationRsvpSection />
 
-            <ThanksSection />
+          <ThanksSection />
         </div>
       )}
     </main>
