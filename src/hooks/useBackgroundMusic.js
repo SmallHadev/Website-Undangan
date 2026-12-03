@@ -6,26 +6,40 @@ const END_SECOND = null; // Isi angka (misal 120) jika ingin loop sebelum lagu h
 
 export function useBackgroundMusic() {
   const audioRef = useRef(null);
+  const listenersRef = useRef(new Set());
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0); // 0 -> 1
 
-  const updateProgress = useCallback((audio) => {
-    if (!audio) return;
+  const getRatio = useCallback((audio) => {
+    if (!audio) return 0;
     const effectiveEnd =
       END_SECOND && audio.duration
         ? Math.min(END_SECOND, audio.duration)
         : audio.duration;
 
-    if (!effectiveEnd || effectiveEnd <= START_SECOND) {
-      setProgress(0);
-      return;
-    }
+    if (!effectiveEnd || effectiveEnd <= START_SECOND) return 0;
 
     const totalSpan = effectiveEnd - START_SECOND;
     const currentSpan = Math.max(0, audio.currentTime - START_SECOND);
-    const ratio = Math.min(1, Math.max(0, currentSpan / totalSpan));
-    setProgress(ratio);
+    return Math.min(1, Math.max(0, currentSpan / totalSpan));
   }, []);
+
+  const notifyProgress = useCallback(
+    (audio) => {
+      const ratio = getRatio(audio);
+      listenersRef.current.forEach((fn) => fn(ratio));
+    },
+    [getRatio]
+  );
+
+  const subscribeProgress = useCallback((fn) => {
+    listenersRef.current.add(fn);
+    if (audioRef.current) {
+      fn(getRatio(audioRef.current));
+    }
+    return () => {
+      listenersRef.current.delete(fn);
+    };
+  }, [getRatio]);
 
   useEffect(() => {
     const audio = new Audio(AUDIO_SRC);
@@ -33,18 +47,24 @@ export function useBackgroundMusic() {
     audio.loop = false;
     audioRef.current = audio;
 
-    const handleLoadedMetadata = () => {
-      if (audio.duration > START_SECOND) {
-        audio.currentTime = START_SECOND;
+    const applyStartTime = () => {
+      if (audio.duration && audio.duration > START_SECOND) {
+        try {
+          audio.currentTime = START_SECOND;
+        } catch {
+          // Abaikan jika belum bisa seek
+        }
       }
-      updateProgress(audio);
+      notifyProgress(audio);
     };
 
     const loopBackToStart = () => {
-      const targetTime =
-        audio.duration && audio.duration > START_SECOND ? START_SECOND : 0;
-      audio.currentTime = targetTime;
-      setProgress(0);
+      if (audio.duration && audio.duration > START_SECOND) {
+        audio.currentTime = START_SECOND;
+      } else {
+        audio.currentTime = 0;
+      }
+      notifyProgress(audio);
       if (!audio.paused) {
         audio.play().catch(() => {});
       }
@@ -55,20 +75,20 @@ export function useBackgroundMusic() {
         loopBackToStart();
         return;
       }
-      updateProgress(audio);
+      notifyProgress(audio);
     };
 
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
 
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("loadedmetadata", applyStartTime);
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("ended", loopBackToStart);
     audio.addEventListener("play", handlePlay);
     audio.addEventListener("pause", handlePause);
 
     return () => {
-      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("loadedmetadata", applyStartTime);
       audio.removeEventListener("timeupdate", handleTimeUpdate);
       audio.removeEventListener("ended", loopBackToStart);
       audio.removeEventListener("play", handlePlay);
@@ -76,38 +96,34 @@ export function useBackgroundMusic() {
       audio.pause();
       audioRef.current = null;
     };
-  }, [updateProgress]);
+  }, [notifyProgress]);
 
-  const startMusicFrom15 = useCallback(async () => {
+  const startMusicFrom15 = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    try {
-      if (audio.readyState < 1) {
-        await new Promise((resolve) => {
-          const onReady = () => {
-            audio.removeEventListener("loadedmetadata", onReady);
-            resolve();
-          };
-          audio.addEventListener("loadedmetadata", onReady, { once: true });
-        });
-      }
-
-      if (audio.duration && audio.duration <= START_SECOND) {
-        audio.currentTime = 0;
-      } else {
+    const playNow = () => {
+      if (audio.duration && audio.duration > START_SECOND) {
         audio.currentTime = START_SECOND;
       }
+      notifyProgress(audio);
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch((err) => {
+          console.warn("Gagal memutar backsound:", err);
+        });
+    };
 
-      updateProgress(audio);
-      await audio.play();
-      setIsPlaying(true);
-    } catch (err) {
-      console.warn("Gagal memutar backsound otomatis:", err);
+    if (audio.readyState >= 1) {
+      playNow();
+    } else {
+      audio.addEventListener("loadedmetadata", playNow, { once: true });
+      audio.load();
     }
-  }, [updateProgress]);
+  }, [notifyProgress]);
 
-  const toggleMusic = useCallback(async () => {
+  const toggleMusic = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -115,32 +131,22 @@ export function useBackgroundMusic() {
       audio.pause();
       setIsPlaying(false);
     } else {
-      try {
-        if (audio.readyState < 1) {
-          await new Promise((resolve) => {
-            const onReady = () => {
-              audio.removeEventListener("loadedmetadata", onReady);
-              resolve();
-            };
-            audio.addEventListener("loadedmetadata", onReady, { once: true });
-          });
-        }
-
-        if (
-          audio.duration > START_SECOND &&
-          audio.currentTime < START_SECOND
-        ) {
-          audio.currentTime = START_SECOND;
-        }
-
-        updateProgress(audio);
-        await audio.play();
-        setIsPlaying(true);
-      } catch (err) {
-        console.warn("Gagal melanjutkan musik:", err);
+      if (
+        audio.duration &&
+        audio.duration > START_SECOND &&
+        audio.currentTime < START_SECOND
+      ) {
+        audio.currentTime = START_SECOND;
       }
+      notifyProgress(audio);
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch((err) => {
+          console.warn("Gagal melanjutkan musik:", err);
+        });
     }
-  }, [updateProgress]);
+  }, [notifyProgress]);
 
-  return { startMusicFrom15, toggleMusic, isPlaying, progress };
+  return { startMusicFrom15, toggleMusic, subscribeProgress, isPlaying };
 }

@@ -3,9 +3,12 @@ import "./MusicToggleButton.css";
 
 const BUTTON_SIZE = 56;
 const DRAG_THRESHOLD = 6;
+const RADIUS = 18;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-function MusicToggleButton({ isPlaying, progress, onToggle }) {
+function MusicToggleButton({ isPlaying, subscribeProgress, onToggle }) {
   const btnRef = useRef(null);
+  const circleRef = useRef(null);
   const dragStateRef = useRef({
     pointerId: null,
     startX: 0,
@@ -15,33 +18,52 @@ function MusicToggleButton({ isPlaying, progress, onToggle }) {
     moved: false,
   });
 
-  // Posisi awal di kanan bawah area undangan
-  const [pos, setPos] = useState({ x: 280, y: 680 });
+  const [pos, setPos] = useState({ x: 330, y: 740 });
 
-  useEffect(() => {
+  const getBounds = () => {
     const container = btnRef.current?.closest(".opening");
-    const width = container ? container.clientWidth : window.innerWidth;
-    const height = container ? container.clientHeight : window.innerHeight;
-
-    setPos({
-      x: Math.max(14, width - BUTTON_SIZE - 16),
-      y: Math.max(14, height - BUTTON_SIZE - 24),
-    });
-  }, []);
-
-  const clampPosition = (x, y) => {
-    const container = btnRef.current?.closest(".opening");
-    const maxW = container ? container.clientWidth : window.innerWidth;
-    const maxH = container ? container.clientHeight : window.innerHeight;
-
+    if (!container) {
+      return {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+    }
     return {
-      x: Math.min(Math.max(10, x), Math.max(10, maxW - BUTTON_SIZE - 10)),
-      y: Math.min(Math.max(10, y), Math.max(10, maxH - BUTTON_SIZE - 10)),
+      width: container.clientWidth,
+      height: container.clientHeight,
     };
   };
 
+  const clampPosition = (x, y) => {
+    const { width, height } = getBounds();
+    return {
+      x: Math.min(Math.max(12, x), Math.max(12, width - BUTTON_SIZE - 12)),
+      y: Math.min(Math.max(12, y), Math.max(12, height - BUTTON_SIZE - 16)),
+    };
+  };
+
+  useEffect(() => {
+    const { width, height } = getBounds();
+    setPos(
+      clampPosition(width - BUTTON_SIZE - 16, height - BUTTON_SIZE - 24)
+    );
+  }, []);
+
+  // Update lingkaran progress langsung di SVG tanpa re-render React
+  useEffect(() => {
+    if (!subscribeProgress) return;
+    return subscribeProgress((ratio) => {
+      if (!circleRef.current) return;
+      const clamped = Math.min(1, Math.max(0, ratio || 0));
+      circleRef.current.style.strokeDashoffset = `${
+        CIRCUMFERENCE * (1 - clamped)
+      }`;
+    });
+  }, [subscribeProgress]);
+
   const handlePointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
+    e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
 
     dragStateRef.current = {
@@ -82,12 +104,6 @@ function MusicToggleButton({ isPlaying, progress, onToggle }) {
     }
   };
 
-  // Lingkaran progress di bagian dalam tombol
-  const radius = 18;
-  const circumference = 2 * Math.PI * radius;
-  const clampedProgress = Math.min(1, Math.max(0, progress || 0));
-  const strokeDashoffset = circumference * (1 - clampedProgress);
-
   return (
     <button
       ref={btnRef}
@@ -112,32 +128,30 @@ function MusicToggleButton({ isPlaying, progress, onToggle }) {
         height="56"
         aria-hidden="true"
       >
-        {/* Lingkaran dasar / track dalam */}
         <circle
           cx="28"
           cy="28"
-          r={radius}
+          r={RADIUS}
           fill="none"
           stroke="rgba(166, 148, 122, 0.35)"
           strokeWidth="4.5"
         />
 
-        {/* Lingkaran progress lagu (penuh saat lagu habis) */}
         <circle
+          ref={circleRef}
           cx="28"
           cy="28"
-          r={radius}
+          r={RADIUS}
           fill="none"
           stroke="#b8a182"
           strokeWidth="4.5"
           strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={strokeDashoffset}
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={CIRCUMFERENCE}
           transform="rotate(-90 28 28)"
         />
       </svg>
 
-      {/* Ikon Pause (||) saat menyala / Play (▶) saat mati */}
       <span className="music-icon-wrap" aria-hidden="true">
         {isPlaying ? (
           <span className="music-pause-bars">

@@ -15,8 +15,7 @@ import "./App.css";
 function App() {
   const [stage, setStage] = useState("cover");
 
-  // 1. Panggil hook musik di sini
-  const { startMusicFrom15, toggleMusic, isPlaying, progress } =
+  const { startMusicFrom15, toggleMusic, subscribeProgress, isPlaying } =
     useBackgroundMusic();
 
   const isOpeningMounted = stage === "loading" || stage === "opening";
@@ -29,7 +28,6 @@ function App() {
     }
   }, [stage]);
 
-  // 2. Jalankan musik mulai detik ke-15 saat tombol undangan ditekan
   const handleOpenInvitation = () => {
     startMusicFrom15();
     setStage("loading");
@@ -37,11 +35,10 @@ function App() {
 
   return (
     <main className="opening">
-      {/* Tombol musik melayang (bisa digeser & klik ON/OFF + ring progress lagu) */}
       {stage !== "cover" && (
         <MusicToggleButton
           isPlaying={isPlaying}
-          progress={progress}
+          subscribeProgress={subscribeProgress}
           onToggle={toggleMusic}
         />
       )}
